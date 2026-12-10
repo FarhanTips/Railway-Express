@@ -39,26 +39,26 @@ export const requireRole = async (role: string) => {
 // }
 
 
-// export const authMutate = async (api: string, method: string, data?: unknown) => {
-//     const token = await getJwtToken();
-//     const res = await fetch(api, {
-//         method: method,
-//         headers: {
-//             "Content-Type": "application/json",
-//             authorization: `Bearer ${token}`
-//         },
-//         body: data ? JSON.stringify(data) : null,
-//     });
+export const authMutate = async (api: string, method: string, data?: unknown) => {
+    // const token = await getJwtToken();
+    const res = await fetch(api, {
+        method: method,
+        headers: {
+            "Content-Type": "application/json",
+            // authorization: `Bearer ${token}`
+        },
+        body: data ? JSON.stringify(data) : null,
+    });
 
-//     if (res.status === 401 || res.status === 403) {
-//         redirect("/unauthorized");
-//     }
+    if (res.status === 401 || res.status === 403) {
+        redirect("/unauthorized");
+    }
 
-//     if (!res.ok) {
-//         throw new Error(`API mutation failed with status ${res.status} for ${api}`);
-//     }
-//     return res.json();
-// }
+    if (!res.ok) {
+        throw new Error(`API mutation failed with status ${res.status} for ${api}`);
+    }
+    return res.json();
+}
 
 
 export const authFetch = async (api: string, isPrivate = true) => {

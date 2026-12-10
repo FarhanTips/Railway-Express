@@ -16,6 +16,7 @@ const menuItemsByRole = {
     ],
     operator: [
         { name: "Dashboard", url: "/operator", icon: LayoutDashboard },
+        { name: "Add Train", url: "/operator/addTrain", icon: TrainFront },
         { name: "My Trains", url: "/operator/trains", icon: TrainFront },
         { name: "Routes", url: "/operator/routes", icon: Route },
         { name: "Schedules", url: "/operator/schedules", icon: CalendarClock },

@@ -10,7 +10,7 @@ import { Button } from "./ui/button";
 const links = [
   { label: "Home", href: "#" },
   { label: "Routes", href: "#routes" },
-  { label: "Schedule", href: "#schedule" },
+  { label: "Schedule", href: "/browse-trains" },
   { label: "Offers", href: "#offers" },
   { label: "Support", href: "#support" },
 ];
