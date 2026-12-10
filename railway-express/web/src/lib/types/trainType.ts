@@ -2,6 +2,7 @@
 
 export interface TrainType {
     id?: string
+    _id?: string
     trainName: string;
     trainNumber: string;
     from: string;

@@ -1,6 +1,7 @@
 import { getAllTrains } from "@/lib/api-fetch/trains";
 import { TrainType } from "@/lib/types/trainType";
 import { Armchair, ArrowRight, Clock, TrainFront } from "lucide-react";
+import Link from "next/link";
 
 
 const BrowseTrainsPage = async () => {
@@ -93,12 +94,18 @@ const BrowseTrainsPage = async () => {
                                 </div>
                             </div>
 
-                            <div className="mt-5 flex items-center justify-between border-t pt-4 text-xs text-slate-500">
-                                <span className="inline-flex items-center gap-1.5">
+                            <div className="mt-5 flex items-center justify-between border-t pt-4">
+                                <span className="inline-flex items-center gap-1.5 text-xs text-slate-500">
                                     <Armchair className="size-3.5" aria-hidden="true" />
                                     {train.totalSeats} seats
                                 </span>
-                                <span className="font-medium text-slate-600">Per ticket</span>
+                                <Link
+                                    href={`/browse-trains/${train.id ?? train._id}`}
+                                    className="inline-flex items-center gap-1 text-sm font-semibold text-blue-600 transition-colors hover:text-blue-700"
+                                >
+                                    View details
+                                    <ArrowRight className="size-4" aria-hidden="true" />
+                                </Link>
                             </div>
                         </article>
                     ))}
