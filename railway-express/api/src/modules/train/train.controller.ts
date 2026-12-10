@@ -1,8 +1,17 @@
 import type { Request, Response } from "express";
+import { createTrain, loadAllTrains } from "./train.service.ts";
 
 
 const getAllTrains = async (req: Request, res: Response) => {
-    res.send({data: "All Trains"})
+    const allTrains = await loadAllTrains();
+    res.send(allTrains);
 }
 
-export { getAllTrains };
+const addTrain = async (req: Request, res: Response) => {
+
+    const result = await createTrain(req.body);
+
+    res.status(201).send({ data: result, message: "Train added successfully" });
+}
+
+export { getAllTrains, addTrain };

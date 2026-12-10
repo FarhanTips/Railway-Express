@@ -5,6 +5,8 @@ import router from './routes/index.ts';
 
 const app: Express = express();
 
+app.use(express.json());
+
 app.get('/', (req: Request, res: Response) => {
   res.send('Hello Railway!');
 });
