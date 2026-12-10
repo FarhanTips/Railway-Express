@@ -1,3 +1,4 @@
+import { ObjectId } from "mongodb";
 import { trains, type TrainType } from "./train.model.ts";
 
 
@@ -11,4 +12,9 @@ const createTrain = async (newTrain: TrainType) => {
     return result;
 }
 
-export { loadAllTrains, createTrain };
+const loadTrainById = async (trainId: string) => {
+    const result = await trains.findOne({_id: new ObjectId(trainId)});
+    return result;
+}
+
+export { loadAllTrains, createTrain, loadTrainById };
