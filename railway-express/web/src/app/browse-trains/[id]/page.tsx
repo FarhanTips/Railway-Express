@@ -1,5 +1,5 @@
 import { getTrainById } from "@/lib/api-fetch/trains";
-import { TrainType } from "@/lib/types/trainType";
+import { getSession } from "@/lib/core/server";
 import { ArrowLeft, ArrowRight, Armchair, Clock, Ticket, TrainFront } from "lucide-react";
 import Link from "next/link";
 import BookingForm from "./_components/BookingForm";
@@ -11,8 +11,11 @@ interface TrainDetailsPageProps {
 const TrainDetailsPage = async ({ params }: TrainDetailsPageProps) => {
     const { id } = await params;
 
-    const train: TrainType = await getTrainById(id);
-    console.log("train", train);
+    const [train, session] = await Promise.all([
+        getTrainById(id),
+        getSession(),
+    ]);
+
     return (
         <div className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 sm:py-8">
             <Link
@@ -126,7 +129,14 @@ const TrainDetailsPage = async ({ params }: TrainDetailsPageProps) => {
                     </div>
                 </section>
 
-                <BookingForm price={train.price} totalSeats={train.totalSeats} />
+                <BookingForm
+                    trainId={id}
+                    operatorId={train.operatorId}
+                    price={train.price}
+                    totalSeats={train.totalSeats}
+                    userId={session?.user.id ?? ""}
+                    userRole={session?.user.userRole ?? ""}
+                />
             </div>
         </div>
     );

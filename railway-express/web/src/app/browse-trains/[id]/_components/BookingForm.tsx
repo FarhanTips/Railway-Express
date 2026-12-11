@@ -3,22 +3,38 @@
 import { Button } from "@/components/ui/button";
 import { Field, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { ArrowRight, Minus, Plus, Ticket, Users } from "lucide-react";
+import { toast } from "@/components/ui/toast";
+import { createBooking } from "@/lib/actions/bookings";
+import { ArrowRight, Loader2, Minus, Plus, Ticket, Users } from "lucide-react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { SyntheticEvent, useState } from "react";
 
 const inputClassName =
     "h-11 rounded-xl border-slate-200 bg-slate-50/60 text-sm text-slate-900 placeholder:text-slate-400 focus-visible:border-blue-500 focus-visible:ring-blue-500/20";
 
 export default function BookingForm({
+    trainId,
+    operatorId,
     price,
     totalSeats,
+    userId,
+    userRole,
 }: {
+    trainId: string;
+    operatorId: string;
     price: number;
     totalSeats: number;
+    userId: string;
+    userRole: string;
 }) {
     const maxSeats = Math.max(totalSeats, 1);
+    const router = useRouter();
     const [seats, setSeats] = useState(1);
     const [passengers, setPassengers] = useState<string[]>([""]);
+    const [loading, setLoading] = useState(false);
+
+    const canBook = Boolean(userId) && userRole === "passenger";
 
     const changeSeats = (next: number) => {
         const value = Math.min(Math.max(next, 1), maxSeats);
@@ -40,8 +56,69 @@ export default function BookingForm({
         );
     };
 
-    const handleSubmit = (e: SyntheticEvent<HTMLFormElement>) => {
+    const handleSubmit = async (e: SyntheticEvent<HTMLFormElement>) => {
         e.preventDefault();
+
+        if (!canBook) {
+            toast.add({
+                type: "error",
+                description: "Only Passenger can book!",
+                priority: "high",
+            });
+            return;
+        }
+
+        const passengerNames = passengers.map((passenger) => passenger.trim());
+
+        if (passengerNames.some((passenger) => !passenger)) {
+            toast.add({
+                type: "warning",
+                description: "Please enter a name for every passenger.",
+            });
+            return;
+        }
+
+        setLoading(true);
+
+        let bookingId: string | undefined;
+
+        try {
+            const result = await createBooking({
+                trainId,
+                operatorId,
+                userId,
+                seats,
+                passengers: passengerNames,
+                totalAmount: price * seats,
+            });
+
+            bookingId = result?.data?.insertedId;
+        } catch {
+            toast.add({
+                type: "error",
+                description: "Could not create the booking. Please try again.",
+                priority: "high",
+            });
+            setLoading(false);
+            return;
+        }
+
+        if (!bookingId) {
+            toast.add({
+                type: "error",
+                description: "Booking was saved without an id. Please try again.",
+                priority: "high",
+            });
+            setLoading(false);
+            return;
+        }
+
+        toast.add({
+            type: "success",
+            description: "Continue to payment.",
+        });
+
+        router.push(`/payment/${bookingId}`);
     };
 
     return (
@@ -138,12 +215,38 @@ export default function BookingForm({
                     <p className="mt-1 text-xs text-slate-500">Total payable amount</p>
                 </div>
 
+                {!canBook && (
+                    <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-xs leading-relaxed text-amber-800">
+                        {userId ? (
+                            "Only passenger accounts can book tickets."
+                        ) : (
+                            <>
+                                Please{" "}
+                                <Link href="/sign-in" className="font-semibold underline">
+                                    sign in
+                                </Link>{" "}
+                                as a passenger to book these seats.
+                            </>
+                        )}
+                    </div>
+                )}
+
                 <Button
                     type="submit"
-                    className="h-11 w-full cursor-pointer gap-2 rounded-xl bg-blue-600 text-sm font-semibold text-white shadow-md shadow-blue-600/25 transition-colors hover:bg-blue-700"
+                    disabled={loading}
+                    className="h-11 w-full cursor-pointer gap-2 rounded-xl bg-blue-600 text-sm font-semibold text-white shadow-md shadow-blue-600/25 transition-colors hover:bg-blue-700 disabled:cursor-not-allowed"
                 >
-                    Continue to booking
-                    <ArrowRight className="size-4" aria-hidden="true" />
+                    {loading ? (
+                        <>
+                            <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+                            Booking...
+                        </>
+                    ) : (
+                        <>
+                            Book Now!
+                            <ArrowRight className="size-4" aria-hidden="true" />
+                        </>
+                    )}
                 </Button>
             </form>
         </div>
