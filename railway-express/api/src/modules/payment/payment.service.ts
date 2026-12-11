@@ -1,4 +1,4 @@
-import { payments } from "./payment.model.ts"
+import { payments, type PaymentType } from "./payment.model.ts"
 
 
 const loadAllPayments = async() => {
@@ -6,4 +6,9 @@ const loadAllPayments = async() => {
     return result;
 }
 
-export { loadAllPayments };
+const createPayment = async (newPayment: PaymentType) => {
+    const result = await payments.insertOne(newPayment);
+    return result;
+}
+
+export { loadAllPayments, createPayment };
