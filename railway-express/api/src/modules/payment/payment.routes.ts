@@ -11,6 +11,11 @@ export const paymentRouter = Router();
 
 paymentRouter.get("/", getAllPayments);
 
+paymentRouter.post("/success", (req, res) => {
+    console.log("success on server body", req.body);
+    res.redirect(`${process.env.FRONTEND_URL}/payment/success`);
+});
+
 paymentRouter.post("/init", async (req, res) => {
     const bookingId = req.body?.bookingId as string | undefined;
 
@@ -32,18 +37,16 @@ paymentRouter.post("/init", async (req, res) => {
     }
 
     const user = await users.findOne({ _id: new ObjectId(booking.userId) });
-    const webUrl = process.env.WEB_URL ?? "http://localhost:3000";
-    const apiUrl = process.env.API_URL ?? "http://localhost:5000";
     const transactionId = new ObjectId().toHexString();
 
     const data = {
         total_amount: booking.totalAmount,
         currency: 'BDT',
         tran_id: transactionId, // unique tran_id for each api call
-        success_url: `${webUrl}/payment/${bookingId}?status=success`,
-        fail_url: `${webUrl}/payment/${bookingId}?status=fail`,
-        cancel_url: `${webUrl}/payment/${bookingId}?status=cancel`,
-        ipn_url: `${apiUrl}/api/v1/payment/ipn`,
+        success_url: `${process.env.BACKEND_URL}/api/v1/payment/success`,
+        fail_url: `${process.env.FRONTEND_URL}/failed`,
+        cancel_url: `${process.env.FRONTEND_URL}/cancel`,
+        ipn_url: `${process.env.FRONTEND_URL}/ipn`,
         shipping_method: 'Courier',
         product_name: `${booking.trainName} ticket`,
         product_category: 'Train ticket',
@@ -67,28 +70,16 @@ paymentRouter.post("/init", async (req, res) => {
         ship_country: 'Bangladesh',
     };
 
-    try {
-        const sslcz = new SSLCommerzPayment(process.env.SSL_STORE_ID, process.env.SSL_STORE_PASS, process.env.SSL_STORE_IS_LIVE === "true");
-        const apiResponse = await sslcz.init(data);
 
-        if (!apiResponse?.GatewayPageURL) {
-            res.status(502).send({ message: "Payment gateway did not return a URL" });
-            return;
-        }
+    const sslcz = new SSLCommerzPayment(
+        process.env.SSL_STORE_ID, 
+        process.env.SSL_STORE_PASS, 
+        process.env.SSL_STORE_IS_LIVE === "true");
 
-        await createPayment({
-            userId: booking.userId,
-            bookingId,
-            transactionId,
-            amount: booking.totalAmount,
-            currency: "BDT",
-            paymentStatus: "pending",
-            createdAt: new Date().toISOString(),
-        });
+    sslcz.init(data).then(apiResponse => {
+        let GatewayPageURL = apiResponse.GatewayPageURL
+        res.send({url: GatewayPageURL})
+        console.log('Redirecting to: ', GatewayPageURL)
+    });
 
-        res.send({ url: apiResponse.GatewayPageURL, transactionId });
-    } catch (error) {
-        console.error("Payment init failed", error);
-        res.status(500).send({ message: "Could not start payment" });
-    }
 });
