@@ -35,7 +35,7 @@ const AllUsersPage = async () => {
 
             <div className="overflow-hidden rounded-xl border bg-card shadow-sm">
                 <div className="overflow-x-auto">
-                    <table className="w-full min-w-[760px] text-left text-sm">
+                    <table className="w-full min-w-190 text-left text-sm">
                         <thead className="border-b bg-muted/50 text-xs tracking-wide text-muted-foreground uppercase">
                             <tr>
                                 <th className="px-4 py-3 font-medium">User Name</th>
