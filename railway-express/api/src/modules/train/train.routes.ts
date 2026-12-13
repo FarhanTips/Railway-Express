@@ -10,12 +10,31 @@ trainRouter.post("/", addTrain);
 
 // To understand Aggregate Pipeline
 trainRouter.get("/agg", async (req, res) => {
+    // const pipeline = [
+    //     {
+    //         $match: {to: "Rajshahi"}
+    //     },
+    //     {
+    //         $project: { from: 1, to: 1, price:1}
+    //     },
+    //     {
+    //         $sort: {price: -1}
+    //     },
+    //     {
+    //         $limit: 5
+    //     },
+    //     {
+    //         $skip: 1
+    //     }
+    // ];
+
     const pipeline = [
         {
-            $match: {to: "Rajshahi"}
-        },
-        {
-            $project: { from: 1, to: 1}
+            $group: {
+                _id: "$to", // মানে একই destination-এর documents একসাথে group করো।
+                totalTrain: {$sum: 1},
+                totalSeats: {$sum: "$totalSeats"}
+            }
         }
     ];
     const result = await trains.aggregate(pipeline).toArray();
