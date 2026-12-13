@@ -28,15 +28,34 @@ trainRouter.get("/agg", async (req, res) => {
     //     }
     // ];
 
+    // const pipeline = [
+    //     {
+    //         $group: {
+    //             _id: "$to", // মানে একই destination-এর documents একসাথে group করো।
+    //             totalTrain: {$sum: 1},
+    //             totalSeats: {$sum: "$totalSeats"}
+    //         }
+    //     }
+    // ];
+
     const pipeline = [
         {
-            $group: {
-                _id: "$to", // মানে একই destination-এর documents একসাথে group করো।
-                totalTrain: {$sum: 1},
-                totalSeats: {$sum: "$totalSeats"}
+            $addFields: {
+                operatorObjectId: { $toObjectId: "$operatorId"}
             }
+        },
+        {
+            $lookup: {
+                from: "user",
+                localField: "operatorObjectId",
+                foreignField: "_id",
+                as: "operatorInfo"
+            }
+        },
+        {
+            $limit: 5
         }
-    ];
+    ]
     const result = await trains.aggregate(pipeline).toArray();
     res.send(result);
 })
