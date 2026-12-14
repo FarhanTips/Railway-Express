@@ -38,10 +38,30 @@ trainRouter.get("/agg", async (req, res) => {
     //     }
     // ];
 
+    // const pipeline = [
+    //     {
+    //         $addFields: {
+    //             operatorObjectId: { $toObjectId: "$operatorId"}
+    //         }
+    //     },
+    //     {
+    //         $lookup: {
+    //             from: "user",
+    //             localField: "operatorObjectId",
+    //             foreignField: "_id",
+    //             as: "operatorInfo"
+    //         }
+    //     },
+    //     {
+    //         $limit: 5
+    //     }
+    // ]
+
+
     const pipeline = [
         {
             $addFields: {
-                operatorObjectId: { $toObjectId: "$operatorId"}
+                operatorObjectId: { $toObjectId: "$operatorId" }
             }
         },
         {
@@ -53,7 +73,23 @@ trainRouter.get("/agg", async (req, res) => {
             }
         },
         {
-            $limit: 5
+            $unwind: "$operatorInfo"
+        },
+        {
+            $project: {
+                trainName: 1,
+                trainNumber: 1,
+                from: 1,
+                to: 1,
+                departureTime: 1,
+                arrivalTime: 1,
+                price: 1,
+                totalSeats: 1,
+                operatorId: 1,
+                operatorObjectId: 1,
+                operatorName: "$operatorInfo.name",
+                operatorEmail: "$operatorInfo.email"
+            }
         }
     ]
     const result = await trains.aggregate(pipeline).toArray();
