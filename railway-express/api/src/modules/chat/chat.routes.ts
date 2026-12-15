@@ -20,6 +20,8 @@ chatRouter.get("/general", async (req, res) => {
     })
 })
 
+
+// let previousInteractionId: string | undefined;
 chatRouter.post("/general", async (req, res) => {
     console.log("backu")
     const message = typeof req.body?.message === "string" ? req.body.message.trim() : "";
@@ -33,6 +35,16 @@ chatRouter.post("/general", async (req, res) => {
         model: process.env.GEMINI_AI_MODEL as string,
         input: message,
     });
+
+    // stateful (just an idea not fully secure because it can mix up users info)
+    // const interaction = await ai.interactions.create({
+    //     model: process.env.GEMINI_AI_MODEL as string,
+    //     input: message,
+    //     ...(previousInteractionId && {
+    //         previous_interaction_id: previousInteractionId
+    //     })
+    // });
+    // previousInteractionId = interaction.id;
 
     res.send({
         msg: interaction.output_text
