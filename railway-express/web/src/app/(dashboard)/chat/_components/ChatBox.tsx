@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/toast";
 import { sendChatMessage } from "@/lib/actions/chat";
 import { Bot, Loader2, MessageCircle, Send, User } from "lucide-react";
+import MarkdownMessage from "./MarkdownMessage";
 import { FormEvent, useEffect, useRef, useState } from "react";
 
 type Message = {
@@ -78,15 +79,19 @@ export default function ChatBox() {
                                     <Bot className="size-4" aria-hidden="true" />
                                 </span>
                             )}
-                            <p
-                                className={`max-w-[85%] rounded-2xl px-4 py-2.5 text-sm leading-relaxed whitespace-pre-wrap sm:max-w-[75%] ${
+                            <div
+                                className={`max-w-[85%] rounded-2xl px-4 py-2.5 text-sm leading-relaxed wrap-break-word sm:max-w-[75%] ${
                                     message.role === "user"
-                                        ? "bg-blue-600 text-white"
+                                        ? "bg-blue-600 whitespace-pre-wrap text-white"
                                         : "bg-slate-100 text-slate-800"
                                 }`}
                             >
-                                {message.text}
-                            </p>
+                                {message.role === "assistant" ? (
+                                    <MarkdownMessage text={message.text} />
+                                ) : (
+                                    message.text
+                                )}
+                            </div>
                             {message.role === "user" && (
                                 <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-slate-100 text-slate-600">
                                     <User className="size-4" aria-hidden="true" />
