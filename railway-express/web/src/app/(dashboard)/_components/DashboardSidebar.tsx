@@ -2,7 +2,7 @@
 
 "use client"
 
-import {CalendarClock,CreditCard,LayoutDashboard,Route,Search,Ticket,TrainFront,Users,} from "lucide-react"
+import {CalendarClock,CreditCard,LayoutDashboard,MessageCircle,Route,Search,Ticket,TrainFront,Users,} from "lucide-react"
 import { Sidebar, SidebarContent, SidebarFooter, SidebarGroup, SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem, } from "@/components/ui/sidebar"
 import Link from "next/link"
 import { authClient } from "@/lib/auth-client"
@@ -13,6 +13,7 @@ const menuItemsByRole = {
         { name: "Search Trains", url: "/passenger/search", icon: Search },
         { name: "My Bookings", url: "/passenger/bookings", icon: Ticket },
         { name: "Payment History", url: "/passenger/payments", icon: CreditCard },
+        { name: "Chat", url: "/chat", icon: MessageCircle },
     ],
     operator: [
         { name: "Dashboard", url: "/operator", icon: LayoutDashboard },
@@ -21,6 +22,7 @@ const menuItemsByRole = {
         { name: "Routes", url: "/operator/routes", icon: Route },
         { name: "Schedules", url: "/operator/schedules", icon: CalendarClock },
         { name: "Bookings", url: "/operator/bookings", icon: Ticket },
+        { name: "Chat", url: "/chat", icon: MessageCircle },
     ],
     admin: [
         { name: "Dashboard", url: "/admin", icon: LayoutDashboard },
@@ -30,6 +32,7 @@ const menuItemsByRole = {
         { name: "Schedules", url: "/admin/schedules", icon: CalendarClock },
         { name: "Bookings", url: "/admin/bookings", icon: Ticket },
         { name: "Payments", url: "/admin/payments", icon: CreditCard },
+        { name: "Chat", url: "/chat", icon: MessageCircle },
     ],
 }
 
