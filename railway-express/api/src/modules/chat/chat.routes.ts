@@ -19,3 +19,22 @@ chatRouter.get("/general", async (req, res) => {
         msg: interaction.output_text
     })
 })
+
+chatRouter.post("/general", async (req, res) => {
+    console.log("backu")
+    const message = typeof req.body?.message === "string" ? req.body.message.trim() : "";
+
+    if (!message) {
+        res.status(400).send({ message: "Message is required" });
+        return;
+    }
+
+    const interaction = await ai.interactions.create({
+        model: process.env.GEMINI_AI_MODEL as string,
+        input: message,
+    });
+
+    res.send({
+        msg: interaction.output_text
+    });
+})
