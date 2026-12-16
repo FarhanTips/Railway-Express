@@ -3,7 +3,7 @@ import { createTrain, loadAllTrains, loadTrainById } from "./train.service.ts";
 
 
 const getAllTrains = async (req: Request, res: Response) => {
-    const allTrains = await loadAllTrains();
+    const allTrains = await loadAllTrains(req.query);
     res.send(allTrains);
 }
 

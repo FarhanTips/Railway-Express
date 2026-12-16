@@ -1,9 +1,18 @@
 import { ObjectId } from "mongodb";
 import { trains, type TrainType } from "./train.model.ts";
+import type { ParsedQs } from "qs";
 
 
-const loadAllTrains = async () => {
-    const result = await trains.find().sort({ departureTime: 1 }).toArray();
+const loadAllTrains = async (reqQuery: ParsedQs = {}) => {
+    let trainLimit = 0;
+    let skipPage = 0;
+    if (reqQuery.items){
+        trainLimit = Number(reqQuery.items);
+    }
+    if (reqQuery.page){
+        skipPage = (Number(reqQuery.page) - 1) * Number(reqQuery.items);
+    }
+    const result = await trains.find().sort({ departureTime: 1 }).skip(skipPage).limit(trainLimit).toArray();
     return result;
 }
 
