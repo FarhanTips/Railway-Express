@@ -5,7 +5,7 @@ import Link from "next/link";
 
 
 const BrowseTrainsPage = async () => {
-    const allTrains: TrainType[] = await getAllTrains();
+    const allTrains: TrainType[] = await getAllTrains(`items=10&page=4`);
     console.log("browse-trains", allTrains);
     return (
         <div className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 sm:py-8">
