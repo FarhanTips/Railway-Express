@@ -3,7 +3,7 @@ import { trains, type TrainType } from "./train.model.ts";
 
 
 const loadAllTrains = async () => {
-    const result = await trains.find().toArray();
+    const result = await trains.find().sort({ departureTime: 1 }).toArray();
     return result;
 }
 
