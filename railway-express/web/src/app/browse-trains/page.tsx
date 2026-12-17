@@ -1,11 +1,36 @@
+
+
 import { getAllTrains } from "@/lib/api-fetch/trains";
 import { TrainType } from "@/lib/types/trainType";
 import { Armchair, ArrowRight, Clock, TrainFront } from "lucide-react";
 import Link from "next/link";
+import { Pagination, PaginationContent, PaginationItem } from "@/components/ui/pagination"
 
 
-const BrowseTrainsPage = async () => {
-    const allTrains: TrainType[] = await getAllTrains(`items=10&page=4`);
+interface BrowseTrainsPageProps {
+    searchParams: Promise<{ [key: string]: string | string[] | undefined }>
+}
+
+interface GetAllTrainsProps {
+    allTrains: TrainType[];
+    totalPages: number
+}
+
+const BrowseTrainsPage = async ({ searchParams }: BrowseTrainsPageProps) => {
+
+    const queryObject = await searchParams;
+    // console.log("deko",queryObject.toString());
+    const params = new URLSearchParams(queryObject as Record<string, string>);
+    const currentPage = Number(params.get("page")) || 1;
+    console.log("current page", currentPage);
+
+    params.set("items", "10");
+
+    const query = params.toString();
+    console.log("page query", query);
+
+    const { allTrains, totalPages }: GetAllTrainsProps = await getAllTrains(query);
+
     console.log("browse-trains", allTrains);
     return (
         <div className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 sm:py-8">
@@ -111,6 +136,41 @@ const BrowseTrainsPage = async () => {
                     ))}
                 </div>
             )}
+
+            <Pagination>
+                <PaginationContent>
+                    <PaginationItem>
+                        <Link
+                            href={`/browse-trains?page=${currentPage > 1 ? currentPage - 1 : currentPage}`}
+                            className="px-3 py-2 rounded-md"
+                        >
+                            {"≺ Previous"}
+                        </Link>
+                    </PaginationItem>
+
+                    {
+                        Array.from({ length: totalPages }, (_, i) => i + 1).map((elem: number, idx: number) =>
+                            <PaginationItem key={idx}>
+                                <Link href={`browse-trains?page=${elem}`}
+                                    className=
+                                    {`px-3 py-2 rounded-md mx-0.5 hover:bg-gray-100 hover:text-black ${currentPage === elem ? "bg-blue-500 text-white" : ""}`}>
+                                    {elem}
+                                </Link>
+                            </PaginationItem>
+
+                        )
+                    }
+
+                    <PaginationItem>
+                        <Link
+                            href={`/browse-trains?page=${currentPage < totalPages ? currentPage + 1 : currentPage}`}
+                            className="px-3 py-2 rounded-md"
+                        >
+                            {"Next ≻"}
+                        </Link>
+                    </PaginationItem>
+                </PaginationContent>
+            </Pagination>
         </div>
     );
 };
